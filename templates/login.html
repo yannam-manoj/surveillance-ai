@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Log in — DeepFake Detection System{% endblock %}
+{% block body %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="scan-frame"></div>
+
+    <div class="brand">
+      <div class="brand-mark">SA</div>
+      <div class="brand-name">Surveillance AI</div>
+    </div>
+
+    <h1 class="auth-title">Log in</h1>
+    <p class="auth-subtitle">Access your detection dashboard.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="field">
+        <label for="username">Username or email</label>
+        <input type="text" id="username" name="username" required autofocus autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <div class="field" style="margin-bottom: 22px;">
+        <label class="field-check" style="text-transform: none; letter-spacing: normal;">
+          <input type="checkbox" name="remember"> Remember me
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">Log in</button>
+    </form>
+
+    <p class="auth-footer">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+  </div>
+</div>
+{% endblock %}

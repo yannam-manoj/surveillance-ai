@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Live Detection — DeepFake Detection System{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Live Detection</h1>
+  <p>Analyzes your webcam feed frame-by-frame in real time — face authenticity and body activity together.</p>
+</div>
+
+<div class="panel">
+  <div class="live-frame-wrap">
+    <img src="{{ url_for('video_feed') }}" alt="Live detection feed">
+  </div>
+  <div class="live-status">
+    <span class="live-dot"></span>
+    Streaming from server camera 0 — close this tab to stop.
+  </div>
+</div>
+
+<div class="panel">
+  <h2>About this feed</h2>
+  <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 10px;">
+    The top banner shows two independent readouts:
+  </p>
+  <ul style="color: var(--text-muted); font-size: 14px; margin: 0 0 10px; padding-left: 18px;">
+    <li><strong style="color: var(--text);">BODY</strong> — walking, jumping, waving, sitting, or standing, from a skeleton tracked across your shoulders, hips, knees, and wrists.</li>
+    <li><strong style="color: var(--text);">FACE</strong> — talking vs. silent, from mouth-movement patterns, plus a separate REAL/FAKE box drawn around any detected face for authenticity screening.</li>
+    <li><strong style="color: var(--text);">HAND</strong> — one line per detected hand (up to two), showing open palm, fist, pointing, peace sign, thumbs up/down, or a finger count, from 21-point finger tracking.</li>
+  </ul>
+  <p style="color: var(--text-muted); font-size: 13px; margin: 0;">
+    Activity recognition needs a few frames of motion history before it reports a confident result — it will show "ANALYZING" for the first second.
+  </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,836 @@
+{% extends "base.html" %} {% block title %}Detection Lab — SurveillanceAI{%
+endblock %} {% block head %}
+<style>
+  .detect-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  /* Page header */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .page-header p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem;
+    width: fit-content;
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    padding: 0.45rem 1.2rem;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0a0c10;
+    font-weight: 700;
+  }
+  .tab-btn:not(.active):hover {
+    color: var(--text);
+  }
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Live detection grid */
+  .detect-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .detect-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Video box */
+  .video-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .video-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .video-header h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .stream-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .stream-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+  .stream-dot.live {
+    background: var(--accent);
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .video-wrapper {
+    position: relative;
+    background: #000;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stream-img {
+    width: 100%;
+    display: block;
+    max-height: 480px;
+    object-fit: contain;
+  }
+  .video-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    padding: 3rem;
+  }
+  .video-placeholder .ph-icon {
+    font-size: 2.5rem;
+    opacity: 0.35;
+  }
+  .video-controls {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Activity sidebar */
+  .activity-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+  .stat-card h4 {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.75rem;
+  }
+  .big-label {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: var(--mono);
+    word-break: break-word;
+  }
+  .conf-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0.75rem 0 0.3rem;
+  }
+  .conf-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .conf-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.83rem;
+    color: var(--muted);
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(35, 40, 64, 0.4);
+  }
+  .meta-row:last-child {
+    border-bottom: none;
+  }
+  .meta-row span:last-child {
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  /* Log table */
+  .log-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 1.5rem;
+  }
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-header h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .log-wrap {
+    overflow-x: auto;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  th {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    background: var(--surface2);
+    position: sticky;
+    top: 0;
+    font-weight: 500;
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(35, 40, 64, 0.5);
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  tr:hover td {
+    background: rgba(62, 245, 200, 0.025);
+  }
+  .empty-row td {
+    color: var(--muted);
+    text-align: center;
+    padding: 2rem;
+  }
+
+  /* DeepFake tab */
+  .deepfake-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .deepfake-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .upload-zone {
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .upload-zone:hover,
+  .upload-zone.drag {
+    border-color: var(--accent);
+    background: rgba(62, 245, 200, 0.03);
+  }
+  .upload-zone .up-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.55;
+  }
+  .upload-zone h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .upload-zone p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  #video-file-input {
+    display: none;
+  }
+
+  .how-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .how-list li {
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    gap: 0.5rem;
+  }
+  .how-list li span.arrow {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-card .rh {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .result-body {
+    padding: 1.25rem;
+  }
+  .verdict-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .verdict-icon {
+    font-size: 2rem;
+  }
+  .verdict-text {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .verdict-text.real {
+    color: var(--accent);
+  }
+  .verdict-text.fake {
+    color: var(--danger);
+  }
+  .thumb-preview {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    max-height: 180px;
+    object-fit: cover;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid rgba(62, 245, 200, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 0.75rem;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .analyzing {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="detect-page">
+  <div class="page-header">
+    <div>
+      <h1>Detection Lab</h1>
+      <p>Live activity recognition &amp; deepfake video analysis</p>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('live', this)">
+      🎥 Live Detection
+    </button>
+    <button class="tab-btn" onclick="switchTab('deep', this)">
+      🔍 DeepFake Analysis
+    </button>
+  </div>
+
+  <!-- ════ LIVE TAB ════ -->
+  <div id="tab-live" class="tab-panel active">
+    <div class="detect-grid">
+      <!-- Video stream -->
+      <div class="video-box">
+        <div class="video-header">
+          <h3>Webcam Stream</h3>
+          <div class="stream-status">
+            <span class="stream-dot" id="stream-dot"></span>
+            <span id="stream-status-text">Idle</span>
+          </div>
+        </div>
+        <div class="video-wrapper">
+          <img id="stream-img" src="" alt="stream" style="display: none" />
+          <div class="video-placeholder" id="stream-placeholder">
+            <span class="ph-icon">📷</span>
+            <span>Press <strong>Start Stream</strong> to begin</span>
+          </div>
+        </div>
+        <div class="video-controls">
+          <button
+            class="btn btn-primary"
+            id="btn-start"
+            onclick="startStream()"
+          >
+            ▶ Start Stream
+          </button>
+          <button
+            class="btn btn-danger"
+            id="btn-stop"
+            onclick="stopStream()"
+            style="display: none"
+          >
+            ■ Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="activity-panel">
+        <div class="stat-card">
+          <h4>Current Activity</h4>
+          <div class="big-label" id="activity-label">—</div>
+          <div class="conf-bar-label">
+            <span>Confidence</span><span id="conf-pct">0%</span>
+          </div>
+          <div class="conf-bar">
+            <div class="conf-fill" id="conf-fill"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <h4>Stream Info</h4>
+          <div class="meta-row">
+            <span>FPS</span><span id="fps-val">—</span>
+          </div>
+          <div class="meta-row">
+            <span>Model</span><span id="model-type">Rule-based</span>
+          </div>
+          <div class="meta-row">
+            <span>Landmarks</span><span>33 points</span>
+          </div>
+          <div class="meta-row">
+            <span>Features</span><span>15 angles</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <h4>Tip</h4>
+          <p style="font-size: 0.82rem; color: var(--muted); line-height: 1.6">
+            Activities log automatically. Visit
+            <a href="/dashboard" style="color: var(--accent)">Dashboard</a> for
+            charts &amp; full history.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log table -->
+    <div class="log-card">
+      <div class="log-header">
+        <h3>Recent Activity Log</h3>
+        <span class="badge badge-green">Last 20</span>
+      </div>
+      <div class="log-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Activity</th>
+              <th>Confidence</th>
+              <th>Source</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            {% if logs %} {% for log in logs %}
+            <tr>
+              <td
+                style="
+                  color: var(--muted);
+                  font-family: var(--mono);
+                  font-size: 0.76rem;
+                "
+              >
+                {{ log.id }}
+              </td>
+              <td style="font-weight: 500">{{ log.activity }}</td>
+              <td>
+                {% if log.confidence > 0 %}
+                <span class="badge badge-green"
+                  >{{ "%.0f"|format(log.confidence * 100) }}%</span
+                >
+                {% else %}
+                <span class="badge badge-yellow">—</span>
+                {% endif %}
+              </td>
+              <td><span class="badge badge-purple">{{ log.source }}</span></td>
+              <td
+                style="
+                  font-family: var(--mono);
+                  font-size: 0.76rem;
+                  color: var(--muted);
+                "
+              >
+                {{ log.timestamp.strftime('%H:%M:%S') }}
+              </td>
+            </tr>
+            {% endfor %} {% else %}
+            <tr class="empty-row">
+              <td colspan="5">
+                No activity logged yet. Start the stream above.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ DEEPFAKE TAB ════ -->
+  <div id="tab-deep" class="tab-panel">
+    <div class="deepfake-grid">
+      <!-- Upload -->
+      <div>
+        <div
+          class="upload-zone"
+          id="upload-zone"
+          ondragover="
+            event.preventDefault();
+            this.classList.add('drag');
+          "
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)"
+          onclick="document.getElementById('video-file-input').click()"
+        >
+          <div class="up-icon">🎬</div>
+          <h4>Drop a video here</h4>
+          <p>MP4 · AVI · MOV · MKV — up to 100 MB</p>
+          <button class="btn btn-secondary" type="button">Choose File</button>
+          <input
+            type="file"
+            id="video-file-input"
+            accept=".mp4,.avi,.mov,.mkv"
+            onchange="uploadFile(this.files[0])"
+          />
+        </div>
+
+        <div class="stat-card" style="margin-top: 1.25rem">
+          <h4>How A19 Works</h4>
+          <ul class="how-list">
+            <li>
+              <span class="arrow">▸</span>Samples up to 30 frames from the video
+            </li>
+            <li><span class="arrow">▸</span>Detects faces with Haar Cascade</li>
+            <li>
+              <span class="arrow">▸</span>Runs FFT high-frequency artifact
+              analysis
+            </li>
+            <li>
+              <span class="arrow">▸</span>Runs ELA re-compression residual
+              scoring
+            </li>
+            <li>
+              <span class="arrow">▸</span>DL model used if present in
+              models_store/
+            </li>
+            <li>
+              <span class="arrow">▸</span>Returns REAL / FAKE + confidence %
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-card">
+        <div class="rh">Analysis Result</div>
+        <div class="result-body">
+          <div
+            id="df-idle"
+            style="
+              text-align: center;
+              padding: 2rem;
+              color: var(--muted);
+              font-size: 0.88rem;
+            "
+          >
+            <div style="font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.35">
+              🔍
+            </div>
+            Upload a video to see the result here.
+          </div>
+          <div id="df-loading" class="analyzing" style="display: none">
+            <div class="spinner"></div>
+            <p>Analysing video frames…</p>
+          </div>
+          <div id="df-result" style="display: none">
+            <img
+              id="df-thumb"
+              class="thumb-preview"
+              src=""
+              alt="thumbnail"
+              style="display: none"
+            />
+            <div class="verdict-banner">
+              <span class="verdict-icon" id="df-icon">—</span>
+              <div>
+                <div class="verdict-text" id="df-verdict">—</div>
+                <div style="font-size: 0.76rem; color: var(--muted)">
+                  Verdict
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0">
+              <div class="meta-row">
+                <span>Fake Probability</span><span id="df-fake-prob">—</span>
+              </div>
+              <div class="meta-row">
+                <span>Confidence</span><span id="df-conf">—</span>
+              </div>
+              <div class="meta-row">
+                <span>Method</span><span id="df-method">—</span>
+              </div>
+              <div class="meta-row">
+                <span>Frames Analysed</span><span id="df-frames">—</span>
+              </div>
+              <div class="meta-row">
+                <span>Duration</span><span id="df-duration">—</span>
+              </div>
+            </div>
+          </div>
+          <div
+            id="df-error"
+            style="
+              display: none;
+              background: rgba(255, 77, 109, 0.1);
+              border: 1px solid rgba(255, 77, 109, 0.3);
+              border-radius: 8px;
+              padding: 1rem;
+              color: var(--danger);
+              font-size: 0.84rem;
+              margin-top: 0.5rem;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Tab switching ── */
+  function switchTab(name, btn) {
+    document
+      .querySelectorAll(".tab-panel")
+      .forEach((p) => p.classList.remove("active"));
+    document
+      .querySelectorAll(".tab-btn")
+      .forEach((b) => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  /* ── Live stream ── */
+  let pollTimer = null;
+  let lastActivity = null;
+
+  function startStream() {
+    const img = document.getElementById("stream-img");
+    img.src = "/start_stream?t=" + new Date().getTime();
+    // 1. Point the image tag to your backend streaming endpoint
+    img.style.display = "block";
+
+    // 2. HIDE the placeholder so it doesn't cover or block your stream image
+    document.getElementById("stream-placeholder").style.display = "none";
+
+    // 3. Update the control buttons and status headers
+    document.getElementById("btn-start").style.display = "none";
+    document.getElementById("btn-stop").style.display = "";
+    document.getElementById("stream-dot").classList.add("live");
+    document.getElementById("stream-status-text").textContent = "Live";
+
+    // 4. Start polling data analytics metrics from your backend
+    pollTimer = setInterval(pollActivity, 1200);
+  }
+
+  function stopStream() {
+    fetch("/stop_stream");
+    const img = document.getElementById("stream-img");
+    img.src = "";
+    img.style.display = "none";
+    document.getElementById("stream-placeholder").style.display = "flex";
+    document.getElementById("btn-start").style.display = "";
+    document.getElementById("btn-stop").style.display = "none";
+    document.getElementById("stream-dot").classList.remove("live");
+    document.getElementById("stream-status-text").textContent = "Idle";
+    clearInterval(pollTimer);
+  }
+
+  function pollActivity() {
+    fetch("/current_activity")
+      .then((r) => r.json())
+      .then((data) => {
+        const label = data.label || "—";
+        const conf = data.confidence || 0;
+        const fps = data.fps || 0;
+        document.getElementById("activity-label").textContent = label;
+        document.getElementById("conf-pct").textContent = conf + "%";
+        document.getElementById("conf-fill").style.width = conf + "%";
+        document.getElementById("fps-val").textContent = fps;
+        if (
+          label !== lastActivity &&
+          label !== "Initializing..." &&
+          label !== "No person detected"
+        ) {
+          lastActivity = label;
+          logActivity(label, conf / 100);
+        }
+      })
+      .catch(() => {});
+  }
+
+  function logActivity(activity, confidence) {
+    fetch("/log_activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ activity, confidence, source: "live" }),
+    });
+  }
+
+  /* ── DeepFake upload ── */
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById("upload-zone").classList.remove("drag");
+    const file = e.dataTransfer.files[0];
+    if (file) uploadFile(file);
+  }
+
+  function uploadFile(file) {
+    if (!file) return;
+    ["df-idle", "df-result", "df-error"].forEach(
+      (id) => (document.getElementById(id).style.display = "none"),
+    );
+    document.getElementById("df-loading").style.display = "block";
+    const fd = new FormData();
+    fd.append("video", file);
+    fetch("/upload_detect", { method: "POST", body: fd })
+      .then((r) => r.json())
+      .then((data) => {
+        document.getElementById("df-loading").style.display = "none";
+        if (data.error) {
+          document.getElementById("df-error").textContent = data.error;
+          document.getElementById("df-error").style.display = "block";
+          return;
+        }
+        renderResult(data);
+      })
+      .catch((err) => {
+        document.getElementById("df-loading").style.display = "none";
+        document.getElementById("df-error").textContent =
+          "Upload failed: " + err.message;
+        document.getElementById("df-error").style.display = "block";
+      });
+  }
+
+  function renderResult(d) {
+    const isFake = d.verdict === "FAKE";
+    document.getElementById("df-icon").textContent = isFake ? "⚠️" : "✅";
+    const vEl = document.getElementById("df-verdict");
+    vEl.textContent = d.verdict;
+    vEl.className = "verdict-text " + (isFake ? "fake" : "real");
+    document.getElementById("df-fake-prob").textContent = d.fake_prob + "%";
+    document.getElementById("df-conf").textContent = d.confidence + "%";
+    document.getElementById("df-method").textContent = d.method;
+    document.getElementById("df-frames").textContent = d.frames_analyzed;
+    document.getElementById("df-duration").textContent = d.duration_sec + "s";
+    if (d.thumbnail) {
+      const t = document.getElementById("df-thumb");
+      t.src = "data:image/jpeg;base64," + d.thumbnail;
+      t.style.display = "block";
+    }
+    document.getElementById("df-result").style.display = "block";
+  }
+</script>
+{% endblock %}

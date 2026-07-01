@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SurveillanceAI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0a0c10;
+      --surface:  #111420;
+      --surface2: #181d2b;
+      --border:   #232840;
+      --accent:   #3ef5c8;
+      --accent2:  #7c6aff;
+      --danger:   #ff4d6d;
+      --warn:     #ffb84d;
+      --text:     #e8eaf0;
+      --muted:    #6b7280;
+      --radius:   10px;
+      --font:     'Space Grotesk', sans-serif;
+      --mono:     'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      background: rgba(10,12,16,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 0.25rem; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--text); background: var(--surface2); }
+    .nav-links .btn-nav {
+      background: var(--accent);
+      color: #0a0c10;
+      font-weight: 700;
+      margin-left: 0.5rem;
+    }
+    .nav-links .btn-nav:hover { background: #2ddbb0; }
+
+    /* ── Main ── */
+    main { flex: 1; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary   { background: var(--accent);   color: #0a0c10; }
+    .btn-primary:hover  { background: #2ddbb0; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger    { background: var(--danger);   color: #fff; }
+    .btn-danger:hover   { background: #e03558; }
+    .btn-ghost     { background: transparent;     color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover    { color: var(--text); border-color: var(--muted); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .badge-green  { background: rgba(62,245,200,0.12); color: var(--accent); }
+    .badge-red    { background: rgba(255,77,109,0.12);  color: var(--danger); }
+    .badge-purple { background: rgba(124,106,255,0.12); color: var(--accent2); }
+    .badge-yellow { background: rgba(255,184,77,0.12);  color: var(--warn); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="/">◉ <span>SurveillanceAI</span></a>
+  <div class="nav-links">
+    <a href="/"      {% if request.endpoint == 'main.home'      %}class="active"{% endif %}>Home</a>
+    <a href="/about" {% if request.endpoint == 'main.about'     %}class="active"{% endif %}>About</a>
+    {% if current_user.is_authenticated %}
+      <a href="/detect"    {% if request.endpoint == 'main.detect'    %}class="active"{% endif %}>Detect</a>
+      <a href="/dashboard" {% if request.endpoint == 'main.dashboard' %}class="active"{% endif %}>Dashboard</a>
+      <a href="/logout" class="btn-nav btn">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/register" class="btn-nav btn">Register</a>
+    {% endif %}
+  </div>
+</nav>
+<main>
+  {% block content %}{% endblock %}
+</main>
+<footer>© 2024 SurveillanceAI — AI-Based Human Activity Recognition &amp; DeepFake Detection</footer>
+</body>
+</html>

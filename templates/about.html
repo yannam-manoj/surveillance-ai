@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}About — SurveillanceAI{% endblock %}
+
+{% block head %}
+<style>
+  .about { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+  .about-hero { text-align: center; margin-bottom: 4rem; }
+  .about-hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .about-hero p  { color: var(--muted); font-size: 1rem; max-width: 580px; margin: 0 auto; line-height: 1.7; }
+
+  /* Pipeline */
+  .pipeline { margin: 3rem 0; }
+  .pipeline h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .pipe-steps { display: flex; flex-direction: column; gap: 0; }
+  .pipe-step  { display: grid; grid-template-columns: 48px 1fr; gap: 1rem; align-items: start; }
+  .pipe-dot   { display: flex; flex-direction: column; align-items: center; }
+  .pipe-node  {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid var(--accent); display: grid; place-items: center;
+    font-family: var(--mono); font-size: .75rem; font-weight: 700;
+    color: var(--accent); background: rgba(62,245,200,.06); flex-shrink: 0;
+  }
+  .pipe-line  { width: 2px; flex: 1; min-height: 28px; background: linear-gradient(to bottom, var(--accent), transparent); margin-top: 2px; }
+  .pipe-content { padding-bottom: 2rem; }
+  .pipe-content h4 { font-size: .95rem; font-weight: 600; margin-bottom: .3rem; }
+  .pipe-content p  { font-size: .84rem; color: var(--muted); line-height: 1.65; }
+  .pipe-content code { font-family: var(--mono); font-size: .8rem; background: var(--surface2); padding: .1rem .4rem; border-radius: 4px; color: var(--accent); }
+
+  /* Two-column sections */
+  .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 3rem 0; }
+  @media (max-width: 640px) { .sections { grid-template-columns: 1fr; } }
+  .section-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .section-block h3 { font-size: 1rem; font-weight: 600; margin-bottom: .75rem; }
+  .act-list { list-style: none; }
+  .act-list li {
+    padding: .35rem 0; font-size: .86rem; color: var(--muted);
+    border-bottom: 1px solid rgba(35,40,64,.5); display: flex; align-items: center; gap: .5rem;
+  }
+  .act-list li:last-child { border-bottom: none; }
+  .act-list li::before { content: '▸'; color: var(--accent); }
+
+  /* Model guide */
+  .model-guide { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin: 2rem 0; }
+  .model-guide h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+  .file-row { display: flex; align-items: center; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid rgba(35,40,64,.5); }
+  .file-row:last-child { border-bottom: none; }
+  .file-name { font-family: var(--mono); font-size: .82rem; color: var(--accent); min-width: 200px; }
+  .file-desc { font-size: .82rem; color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about">
+  <div class="about-hero">
+    <h1>How SurveillanceAI Works</h1>
+    <p>An end-to-end AI pipeline for real-time human activity recognition (B14) and deepfake video detection (A19), built with MediaPipe, OpenCV, and Flask.</p>
+  </div>
+
+  <!-- Pipeline steps -->
+  <div class="pipeline">
+    <h2>System Pipeline</h2>
+    <div class="pipe-steps">
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">01</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Data Collection</h4>
+          <p>B14: images/videos of human activities organised into <code>dataset/train/</code> and <code>dataset/test/</code> by class name. A19: real and deepfake video files.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">02</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Pre-processing</h4>
+          <p>Each frame is resized to <code>640×480</code>, converted <code>BGR→RGB</code> for MediaPipe, then <code>RGB→BGR</code> again for OpenCV drawing.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">03</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Create &amp; Train DL Model</h4>
+          <p>Run <code>python train_model.py</code> to extract 15 joint-angle features per image and train a 3-layer Keras dense network. Saves to <code>models_store/activity_model.h5</code> + <code>.json</code> label map.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">04</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Load Pre-trained Model Files</h4>
+          <p>On Flask startup, <code>pose_engine.py</code> and <code>deepfake_engine.py</code> auto-load <code>.h5</code>, <code>.json</code>, or <code>.pt</code> from <code>models_store/</code>. Falls back to rule-based if none found.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">05</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Live Video Stream Processing</h4>
+          <p>Webcam frames are captured with OpenCV, processed by MediaPipe Pose (33 landmarks), and streamed as MJPEG to the browser via Flask's <code>Response</code> generator at <code>/start_stream</code>.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">06</div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4>Feature Extraction &amp; Classification</h4>
+          <p>15 geometric features (knee, hip, elbow angles + wrist/shoulder/hip Y-coords) are computed per frame. DL model (if loaded with conf &gt; 75%) or rule classifier returns label + confidence.</p>
+        </div>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-dot"><div class="pipe-node">07</div></div>
+        <div class="pipe-content">
+          <h4>Output &amp; Logging</h4>
+          <p>Annotated frame with skeleton and HUD label is streamed back. Each detection is stored in SQLite via <code>ActivityLog</code> and visualised on the Dashboard with Chart.js.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- B14 + A19 -->
+  <div class="sections">
+    <div class="section-block">
+      <h3>🏃 B14 — 14 Recognised Activities</h3>
+      <ul class="act-list">
+        <li>Walking</li><li>Running</li><li>Jumping</li><li>Standing</li>
+        <li>Sitting</li><li>Squatting</li><li>Kneeling</li><li>Kicking</li>
+        <li>Bending Forward</li><li>Lying Down</li><li>Both Hands Up</li>
+        <li>T-Pose</li><li>Leaning Left / Right</li><li>Neutral / Transition</li>
+      </ul>
+    </div>
+    <div class="section-block">
+      <h3>🔍 A19 — DeepFake Detection</h3>
+      <ul class="act-list">
+        <li>Samples up to 30 frames</li>
+        <li>Haar Cascade face detection</li>
+        <li>FFT frequency artifact analysis</li>
+        <li>ELA re-compression scoring</li>
+        <li>MediaPipe FaceMesh (optional)</li>
+        <li>DL model inference (model.h5 / .pt)</li>
+        <li>REAL / FAKE verdict + confidence %</li>
+        <li>Video thumbnail preview</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Model files -->
+  <div class="model-guide">
+    <h3>📁 Model Files — <code>models_store/</code></h3>
+    <div class="file-row"><div class="file-name">activity_model.h5</div>  <div class="file-desc">Keras model for B14 activity classification</div></div>
+    <div class="file-row"><div class="file-name">activity_model.json</div><div class="file-desc">Label map + StandardScaler parameters</div></div>
+    <div class="file-row"><div class="file-name">activity_model.pt</div>  <div class="file-desc">PyTorch alternative (used if .h5 absent)</div></div>
+    <div class="file-row"><div class="file-name">deepfake_model.h5</div>  <div class="file-desc">Keras model for A19 deepfake classification</div></div>
+    <div class="file-row"><div class="file-name">deepfake_model.pt</div>  <div class="file-desc">PyTorch deepfake model alternative</div></div>
+  </div>
+
+  <div style="text-align:center;margin-top:2rem">
+    <a href="/register" class="btn btn-primary">Get Started →</a>
+  </div>
+</div>
+{% endblock %}

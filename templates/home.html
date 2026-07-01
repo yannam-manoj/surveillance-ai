@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}SurveillanceAI — AI Human Activity Recognition{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(62,245,200,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,106,255,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(62,245,200,0.08);
+    border: 1px solid rgba(62,245,200,0.2);
+    border-radius: 99px;
+    padding: 0.3rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+  }
+  .hero-tag .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .c1 { color: var(--accent); }
+  .hero h1 .c2 { color: var(--accent2); }
+  .hero-sub {
+    max-width: 540px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3.5rem;
+  }
+  .stats {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    width: 100%;
+    max-width: 700px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: var(--mono); font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── Features ── */
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-eye  { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-h    { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.6rem; }
+  .section-sub  { color: var(--muted); font-size: 0.95rem; max-width: 500px; line-height: 1.7; margin-bottom: 3rem; }
+
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    transition: border-color .25s, transform .2s;
+  }
+  .feat-card:hover { border-color: rgba(62,245,200,.35); transform: translateY(-2px); }
+  .feat-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .fi-g  { background: rgba(62,245,200,0.10); }
+  .fi-r  { background: rgba(255,77,109,0.10); }
+  .fi-p  { background: rgba(124,106,255,0.10); }
+  .fi-y  { background: rgba(255,184,77,0.10); }
+  .feat-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.45rem; }
+  .feat-card p  { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
+  .feat-card code { font-family: var(--mono); font-size: 0.8rem; background: var(--surface2); padding: .1rem .35rem; border-radius: 4px; color: var(--accent); }
+
+  /* ── Pipeline ── */
+  .pipeline-section {
+    padding: 5rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .pipeline-inner { max-width: 960px; margin: 0 auto; }
+  .pipe-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 2.5rem;
+    justify-content: center;
+  }
+  .pipe-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    text-align: center;
+    min-width: 100px;
+    transition: border-color .2s, color .2s;
+  }
+  .pipe-box:hover { border-color: var(--accent); color: var(--accent); }
+  .pipe-box .pn { display: block; font-size: 0.62rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .pipe-arrow { color: var(--accent); font-size: 1rem; padding: 0 0.3rem; opacity: 0.4; }
+
+  /* ── Activities ── */
+  .act-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.7rem;
+    margin-top: 2.5rem;
+  }
+  .act-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all .2s;
+  }
+  .act-pill:hover { border-color: var(--accent); color: var(--accent); background: rgba(62,245,200,.03); }
+  .act-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── CTA ── */
+  .cta-section { padding: 5rem 2rem; text-align: center; }
+  .cta-section h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 1rem; }
+  .cta-section p  { color: var(--muted); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag"><span class="dot"></span>AI-Powered · Real-time Detection</div>
+  <h1>Track Human Activity<br>with <span class="c1">AI Vision</span> &amp;<br><span class="c2">DeepFake Detection</span></h1>
+  <p class="hero-sub">SurveillanceAI uses MediaPipe's 33-point body landmark system to classify 14 human activities in real time — and detects deepfake videos using FFT &amp; ELA analysis.</p>
+  <div class="hero-btns">
+    {% if current_user.is_authenticated %}
+      <a href="/detect"    class="btn btn-primary">Open Detection Lab →</a>
+      <a href="/dashboard" class="btn btn-secondary">My Dashboard</a>
+    {% else %}
+      <a href="/register" class="btn btn-primary">Get Started Free →</a>
+      <a href="/about"    class="btn btn-secondary">How It Works</a>
+    {% endif %}
+  </div>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">14</div><div class="stat-label">Activity Classes</div></div>
+    <div class="stat-item"><div class="stat-num">33</div><div class="stat-label">Body Landmarks</div></div>
+    <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Joint Features</div></div>
+    <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">AI Modules</div></div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section">
+  <p class="section-eye">Capabilities</p>
+  <h2 class="section-h">Two AI modules, one platform</h2>
+  <p class="section-sub">B14 handles live body tracking. A19 handles deepfake video forensics. Both feed a shared activity log and analytics dashboard.</p>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon fi-g">🏃</div>
+      <h3>B14 — Activity Recognition</h3>
+      <p>Tracks 14 activities using MediaPipe's 33-landmark pose graph and joint-angle geometry. Optionally upgrades to a trained Keras / PyTorch model.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-r">🔍</div>
+      <h3>A19 — DeepFake Detection</h3>
+      <p>Upload MP4/AVI/MOV/MKV. Frames analysed via <code>FFT</code> frequency artifacts and <code>ELA</code> re-compression scoring → REAL / FAKE verdict + confidence %.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-p">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Every detected activity is logged to SQLite with timestamp, confidence, and source. Visualised as bar charts and doughnuts with Chart.js.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-y">🧠</div>
+      <h3>Trainable DL Model</h3>
+      <p>Put labelled images in <code>dataset/</code>, run <code>train_model.py</code> — the Keras network saves to <code>models_store/</code> and auto-loads on restart.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pipeline -->
+<section class="pipeline-section">
+  <div class="pipeline-inner">
+    <p class="section-eye">System Pipeline</p>
+    <h2 class="section-h">From camera to classification</h2>
+    <p class="section-sub">Every frame travels through the same pre-processing and inference pipeline before the activity label reaches your screen.</p>
+    <div class="pipe-flow">
+      <div class="pipe-box"><span class="pn">01</span>Webcam</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box"><span class="pn">02</span>Resize/BGR→RGB</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box"><span class="pn">03</span>MediaPipe Pose</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box"><span class="pn">04</span>15 Features</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box"><span class="pn">05</span>DL / Rules</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box"><span class="pn">06</span>HUD + Log</div>
+    </div>
+  </div>
+</section>
+
+<!-- Activities -->
+<section class="section">
+  <p class="section-eye">B14 Activity Classes</p>
+  <h2 class="section-h">14 recognised human activities</h2>
+  <p class="section-sub">Joint-angle rules classify activities out of the box. Train a Keras model on your own data for higher accuracy in your specific environment.</p>
+  <div class="act-grid">
+    <div class="act-pill"><span class="act-dot" style="background:#3ef5c8"></span>Walking</div>
+    <div class="act-pill"><span class="act-dot" style="background:#00b4ff"></span>Running</div>
+    <div class="act-pill"><span class="act-dot" style="background:#ffb400"></span>Jumping</div>
+    <div class="act-pill"><span class="act-dot" style="background:#50dcdc"></span>Standing</div>
+    <div class="act-pill"><span class="act-dot" style="background:#b450ff"></span>Sitting</div>
+    <div class="act-pill"><span class="act-dot" style="background:#ff6464"></span>Squatting</div>
+    <div class="act-pill"><span class="act-dot" style="background:#ffc832"></span>Bending</div>
+    <div class="act-pill"><span class="act-dot" style="background:#00ffb4"></span>Both Hands Up</div>
+    <div class="act-pill"><span class="act-dot" style="background:#b4ff00"></span>T-Pose</div>
+    <div class="act-pill"><span class="act-dot" style="background:#ff3296"></span>Kicking</div>
+    <div class="act-pill"><span class="act-dot" style="background:#6496ff"></span>Lying Down</div>
+    <div class="act-pill"><span class="act-dot" style="background:#ff8c00"></span>Kneeling</div>
+    <div class="act-pill"><span class="act-dot" style="background:#00c8ff"></span>Leaning Left</div>
+    <div class="act-pill"><span class="act-dot" style="background:#c800ff"></span>Leaning Right</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to start detecting?</h2>
+  <p>Create a free account, open the Detection Lab, and point your webcam to see real-time activity classification instantly.</p>
+  {% if current_user.is_authenticated %}
+    <a href="/detect" class="btn btn-primary">Open Detection Lab →</a>
+  {% else %}
+    <a href="/register" class="btn btn-primary">Create Free Account →</a>
+  {% endif %}
+</section>
+
+{% endblock %}

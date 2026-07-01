@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SA</div>
+      <div class="brand-name">Surveillance AI</div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('upload') }}" class="nav-link {% if active_page == 'upload' %}active{% endif %}">Upload &amp; Analyze</a>
+    <a href="{{ url_for('live') }}" class="nav-link {% if active_page == 'live' %}active{% endif %}">Live Detection</a>
+
+    <div class="sidebar-footer">
+      Signed in as<br>
+      <strong style="color: var(--text);">{{ current_user.username }}</strong><br>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

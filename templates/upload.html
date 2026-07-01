@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% block title %}Upload &amp; Analyze — DeepFake Detection System{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Upload &amp; Analyze</h1>
+  <p>Submit an image or video to check it for signs of manipulation.</p>
+</div>
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+    <label class="dropzone" for="media_file">
+      <div class="dropzone-icon">⌁</div>
+      <div class="dropzone-label">Click to choose a file</div>
+      <div class="dropzone-sub">Images: PNG, JPG, WEBP · Video: MP4, MOV, AVI, MKV (max 100MB)</div>
+      <div id="file_name_display"></div>
+    </label>
+    <input type="file" id="media_file" name="media_file" accept=".png,.jpg,.jpeg,.bmp,.webp,.mp4,.avi,.mov,.mkv,.webm"
+           class="visually-hidden" required>
+
+    <div style="margin-top: 20px;">
+      <button type="submit" class="btn btn-primary" style="width: auto; padding: 12px 28px;">Analyze file</button>
+    </div>
+  </form>
+
+  {% if result_label %}
+  <div class="result-card {{ 'fake' if result_label == 'FAKE' else 'real' }}">
+    <div class="result-label {{ 'fake' if result_label == 'FAKE' else 'real' }}">{{ result_label }}</div>
+    <div class="result-confidence">confidence: {{ confidence }}% · source: {{ source_type }}</div>
+    {% if source_type == 'image' %}
+      <img class="result-media" src="{{ media_url }}" alt="Analyzed image">
+    {% else %}
+      <video class="result-media" src="{{ media_url }}" controls></video>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  const fileInput = document.getElementById('media_file');
+  const display = document.getElementById('file_name_display');
+  fileInput.addEventListener('change', () => {
+    display.textContent = fileInput.files.length ? fileInput.files[0].name : '';
+  });
+</script>
+{% endblock %}
